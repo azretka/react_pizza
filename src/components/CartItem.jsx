@@ -7,13 +7,15 @@ export default function CartItem({ cartKey }) {
   const { cart, increment, decrement, remove } = useCart();
   const { pizzas } = usePizzas();
 
-  const [id, dough, size] = cartKey.split('-');
+  const [id, dough, sizeStr] = cartKey.split('-');
+  const size = parseInt(sizeStr, 10);
   const pizza = pizzas.find(p => p.id === id);
   const count = cart[cartKey] || 0;
 
   if (!pizza) return null;
 
-  const totalPrice = pizza.price * count;
+  const unitPrice = pizza.basePrice?.[dough]?.[size] ?? pizza.price;
+  const totalPrice = unitPrice * count;
 
   return (
     <div className="cart-item">

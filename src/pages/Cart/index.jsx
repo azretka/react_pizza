@@ -33,9 +33,10 @@ export default function Cart() {
   let totalSum = 0;
   let totalCount = 0;
   for (const [key, cnt] of Object.entries(cart)) {
-    const [id] = key.split('-');
+    const [id, dough, sizeStr] = key.split('-');
+    const size = parseInt(sizeStr, 10);
     const pizza = pizzas.find(p => p.id === id);
-    if (pizza) totalSum += pizza.price * cnt;
+    if (pizza) totalSum += (pizza.basePrice?.[dough]?.[size] ?? pizza.price) * cnt;
     totalCount += cnt;
   }
 

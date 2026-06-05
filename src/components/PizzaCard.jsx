@@ -56,8 +56,7 @@ export default function PizzaCard({ pizza }) {
 
       <div className="pizza-card__footer">
         <span className="pizza-card__price">
-          <span className="pizza-card__price-label">от</span>
-          {pizza.price.toLocaleString('ru-RU')} ₽
+          {(pizza.basePrice?.[dough]?.[size] ?? pizza.price).toLocaleString('ru-RU')} ₽
         </span>
         <button
           className="pizza-card__add-btn"

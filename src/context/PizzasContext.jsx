@@ -3,10 +3,25 @@ import { fetchPizzas } from '../api';
 
 const PizzasContext = createContext(null);
 
-const DEFAULT_SIZES = [26, 30, 40];
+const DEFAULT_SIZES = [25, 30, 40];
 const DEFAULT_DOUGH = ['thin', 'traditional'];
+const SIZE_PRICE_STEPS = [0, 90, 180];
+
+function buildBasePrice(price, sizes, doughTypes) {
+  const doughExtra = { thin: 0, traditional: 10 };
+  const result = {};
+  for (const dough of doughTypes) {
+    result[dough] = {};
+    sizes.forEach((sz, i) => {
+      result[dough][sz] = price + (SIZE_PRICE_STEPS[i] ?? i * 90) + (doughExtra[dough] ?? 0);
+    });
+  }
+  return result;
+}
 
 function adapt(raw) {
+  const sizes = (raw.Size?.length > 0 ? raw.Size : DEFAULT_SIZES).map(s => s === 26 ? 25 : s);
+  const doughTypes = raw.Dough?.length > 0 ? raw.Dough : DEFAULT_DOUGH;
   return {
     id: raw.id,
     name: raw.name,
@@ -14,9 +29,10 @@ function adapt(raw) {
     price: raw.price,
     category: raw.category ?? '',
     popularity: raw.rating ?? parseInt(raw.id) ?? 0,
-    sizes: raw.Size?.length > 0 ? raw.Size : DEFAULT_SIZES,
-    doughTypes: raw.Dough?.length > 0 ? raw.Dough : DEFAULT_DOUGH,
-    hasThin: raw.Dough?.length > 0 ? raw.Dough.includes('thin') : true,
+    sizes,
+    doughTypes,
+    hasThin: doughTypes.includes('thin'),
+    basePrice: buildBasePrice(raw.price ?? 0, sizes, doughTypes),
   };
 }
 
